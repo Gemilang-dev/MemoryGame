@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hardware Memory Challenge (8×8) — Official Competition Poster</title>
+  <style>
+    :root {
+      --bg-dark: #111622;
+      --bg-card: #1b2234;
+      --bg-surface: #232c42;
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --gold: #fbbf24;
+      --red-l: #f45252; --red-d: #df3a3a;
+      --blue-l: #3b93f3; --blue-d: #2577d6;
+      --green-l: #20bf96; --green-d: #13a37e;
+      --yellow-l: #f7b731; --yellow-d: #e19d17;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      background: #090c14;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 40px;
+      gap: 16px;
+    }
+
+    /* Floating Toolbar (Hidden when printing to PDF) */
+    .toolbar {
+      width: 210mm;
+      max-width: 100%;
+      background: #1e293b;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .toolbar-info {
+      font-size: 13px;
+      color: #cbd5e1;
+      line-height: 1.4;
+    }
+
+    .toolbar-info strong {
+      color: #fbbf24;
+    }
+
+    .btn-pdf {
+      background: linear-gradient(135deg, #f59e0b, #fbbf24);
+      color: #111827;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+      transition: transform 0.12s ease;
+    }
+
+    .btn-pdf:hover {
+      transform: translateY(-1px);
+    }
+
+    /* ============================
+       A4 POSTER SHEET (210mm x 297mm)
+       ============================ */
+    .poster {
+      width: 210mm;
+      height: 297mm;
+      background:
+        radial-gradient(circle at 82% 14%, rgba(59, 130, 246, 0.22), transparent 36%),
+        radial-gradient(circle at 14% 26%, rgba(239, 68, 68, 0.18), transparent 34%),
+        radial-gradient(circle at 50% 88%, rgba(16, 185, 129, 0.14), transparent 40%),
+        linear-gradient(180deg, #121726 0%, #0f1420 100%);
+      position: relative;
+      overflow: hidden;
+      padding: 13mm 14mm 12mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Subtle circuit grid overlay */
+    .poster::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 12mm 12mm;
+      pointer-events: none;
+    }
+
+    .poster > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* TOP RIBBON */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 5mm;
+    }
+
+    .org-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: #cbd5e1;
+      text-transform: uppercase;
+    }
+
+    .org-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #20bf96;
+      box-shadow: 0 0 8px #20bf96;
+    }
+
+    .edition-pill {
+      background: linear-gradient(135deg, #f45252, #f7b731);
+      color: #111827;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      padding: 5px 14px;
+      border-radius: 999px;
+    }
+
+    /* HERO SECTION */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.18fr 0.92fr;
+      gap: 8mm;
+      align-items: center;
+      margin-bottom: 5mm;
+    }
+
+    .hero-kicker {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .hero-title {
+      font-size: 42px;
+      font-weight: 900;
+      line-height: 1.02;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+
+    .hero-title .accent {
+      background: linear-gradient(90deg, #fbbf24, #f45252);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-sub {
+      font-size: 13.5px;
+      line-height: 1.48;
+      color: #cbd5e1;
+      max-width: 96%;
+    }
+
+    /* HERO VISUAL ARTWORK (Fanned Cards + Mini 8x8 Board SVG) */
+    .hero-art {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-art svg {
+      width: 100%;
+      height: auto;
+      max-height: 62mm;
+      filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.5));
+    }
+
+    /* STATS STRIP */
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 3.5mm;
+      margin-bottom: 5.5mm;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 12px;
+      padding: 9px 10px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--gold);
+      line-height: 1.1;
+    }
+
+    .stat-lbl {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #cbd5e1;
+      text-transform: uppercase;
+      margin-top: 3px;
+    }
+
+    /* SECTION HEADERS */
+    .sec-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #93c5fd;
+      margin-bottom: 3.5mm;
+    }
+
+    .sec-title::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(147, 197, 253, 0.4), transparent);
+    }
+
+    /* 4 COMPONENT CARDS ROW */
+    .cards-section {
+      margin-bottom: 5.5mm;
+    }
+
+    .cards-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4mm;
+    }
+
+    .comp-card-frame {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 4.5px;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4);
+    }
+
+    .comp-card-face {
+      border-radius: 8px;
+      padding: 10px 8px 9px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .face-cpu { background: linear-gradient(135deg, var(--red-l) 0%, var(--red-l) 50%, var(--red-d) 50%, var(--red-d) 100%); }
+    .face-ram { background: linear-gradient(135deg, var(--blue-l) 0%, var(--blue-l) 50%, var(--blue-d) 50%, var(--blue-d) 100%); }
+    .face-ssd { background: linear-gradient(135deg, var(--green-l) 0%, var(--green-l) 50%, var(--green-d) 50%, var(--green-d) 100%); }
+    .face-gpu { background: linear-gradient(135deg, var(--yellow-l) 0%, var(--yellow-l) 50%, var(--yellow-d) 50%, var(--yellow-d) 100%); }
+
+    .comp-corner {
+      position: absolute;
+      top: 6px;
+      left: 8px;
+      font-size: 9.5px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .face-gpu .comp-corner { color: #1e293b; }
+
+    .comp-svg {
+      width: 46px;
+      height: 46px;
+      margin: 6px auto 4px;
+      display: block;
+    }
+
+    .comp-name {
+      font-size: 16px;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.1;
+    }
+
+    .comp-desc {
+      font-size: 10px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.9);
+      margin-top: 2px;
+    }
+
+    .face-gpu .comp-name,
+    .face-gpu .comp-desc {
+      color: #111827;
+    }
+
+    /* 4-STEP COMPETITION FLOW */
+    .flow-section {
+      margin-bottom: 5.5mm;
+    }
+
+    .flow-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 3.5mm;
+    }
+
+    .step-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 11px 13px;
+      display: flex;
+      gap: 11px;
+      align-items: flex-start;
+    }
+
+    .step-num {
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 900;
+      color: #111827;
+    }
+
+    .s1 { background: #f45252; color: #fff; }
+    .s2 { background: #3b93f3; color: #fff; }
+    .s3 { background: #20bf96; color: #052e16; }
+    .s4 { background: #fbbf24; color: #111827; }
+
+    .step-body h3 {
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 3px;
+      color: #ffffff;
+    }
+
+    .step-body p {
+      font-size: 11px;
+      line-height: 1.42;
+      color: #cbd5e1;
+    }
+
+    /* SAMPLE CHALLENGE TEASER */
+    .teaser-box {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.14), rgba(245, 158, 11, 0.12));
+      border: 1px solid rgba(251, 191, 36, 0.32);
+      border-radius: 14px;
+      padding: 11px 15px;
+      margin-bottom: 5.5mm;
+    }
+
+    .teaser-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 7px;
+    }
+
+    .teaser-title {
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--gold);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .teaser-badge {
+      font-size: 10px;
+      font-weight: 800;
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.18);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .teaser-qs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 3mm;
+    }
+
+    .q-pill {
+      background: rgba(15, 20, 32, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 10.5px;
+      line-height: 1.35;
+      color: #e2e8f0;
+    }
+
+    .q-pill strong {
+      color: #fbbf24;
+    }
+
+    /* FOOTER: EVENT DETAILS + QR CODE */
+    .footer-card {
+      background: #171e2f;
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 13px 16px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .event-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px 14px;
+    }
+
+    .event-item-label {
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #93c5fd;
+      margin-bottom: 2px;
+    }
+
+    .event-item-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffffff;
+      padding: 2px 5px;
+      margin-left: -5px;
+      border-radius: 5px;
+      outline: none;
+    }
+
+    .event-item-val:hover,
+    .event-item-val:focus {
+      background: rgba(251, 191, 36, 0.16);
+      box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.5);
+    }
+
+    .qr-footer {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 8px 9px;
+      text-align: center;
+      width: 118px;
+    }
+
+    .qr-footer img {
+      width: 88px;
+      height: 88px;
+      display: block;
+      margin: 0 auto 5px;
+      object-fit: contain;
+    }
+
+    .qr-footer span {
+      display: block;
+      font-size: 9px;
+      font-weight: 900;
+      color: #1d4ed8;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      line-height: 1.25;
+    }
+
+    .qr-footer small {
+      display: block;
+      font-size: 7.8px;
+      font-weight: 600;
+      color: #475569;
+      margin-top: 2px;
+      line-height: 1.2;
+    }
+
+    /* PRINT / PDF RULES */
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    @media print {
+      body {
+        background: none;
+        padding: 0;
+      }
+      .toolbar {
+        display: none !important;
+      }
+      .poster {
+        box-shadow: none;
+        width: 210mm;
+        height: 297mm;
+        margin: 0;
+      }
+      .event-item-val:hover,
+      .event-item-val:focus {
+        background: transparent;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- TEACHER TOOLBAR (Auto-hidden in PDF) -->
+  <div class="toolbar">
+    <div class="toolbar-info">
+      <strong>Teacher Guide Poster:</strong> Click any text at the bottom to edit before saving. Replace <code>qr-video.png</code> with your explainer video QR!
+    </div>
+    <button class="btn-pdf" onclick="window.print()">Download / Save as PDF</button>
+  </div>
+
+  <!-- A4 POSTER -->
+  <main class="poster">
+    <!-- TOP BAR -->
+    <div class="top-bar">
+      <div class="org-pill">
+        <span class="org-dot"></span>
+        <span contenteditable="true">TEACHER'S COMPETITION GUIDE</span>
+      </div>
+      <div class="edition-pill">8×8 EDITION • 45 MIN</div>
+    </div>
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+      <div>
+        <div class="hero-kicker">Memory • Strategy • Speed</div>
+        <h1 class="hero-title">
+          Hardware<br />
+          <span class="accent">Memory</span><br />
+          Challenge
+        </h1>
+        <p class="hero-sub">
+          Pair up in <strong>teams of two</strong>, memorize <strong>64 computer component cards</strong> in 10 minutes with zero phones or notes, and race through rapid-fire questions to claim the trophy!
+        </p>
+      </div>
+
+      <!-- HERO VISUAL ILLUSTRATION (Mini 8x8 Board + Fanned Cards + Stickman Duo) -->
+      <div class="hero-art">
+        <svg viewBox="0 0 360 250" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Glowing backdrop panel (Mini 8x8 Board) -->
+          <rect x="96" y="12" width="248" height="176" rx="16" fill="#1b2336" stroke="#334155" stroke-width="3"/>
+          <!-- Mini 8x4 visible grid dots representing 8x8 board -->
+          <g transform="translate(114, 30)">
+            <rect x="0" y="0" width="22" height="22" rx="4" fill="#f45252" stroke="#fff" stroke-width="1.8"/>
+            <rect x="27" y="0" width="22" height="22" rx="4" fill="#3b93f3" stroke="#fff" stroke-width="1.8"/>
+            <rect x="54" y="0" width="22" height="22" rx="4" fill="#f7b731" stroke="#fff" stroke-width="1.8"/>
+            <rect x="81" y="0" width="22" height="22" rx="4" fill="#20bf96" stroke="#fff" stroke-width="1.8"/>
+            <rect x="108" y="0" width="22" height="22" rx="4" fill="#3b93f3" stroke="#fff" stroke-width="1.8"/>
+            <rect x="135" y="0" width="22" height="22" rx="4" fill="#f45252" stroke="#fff" stroke-width="1.8"/>
+            <rect x="162" y="0" width="22" height="22" rx="4" fill="#20bf96" stroke="#fff" stroke-width="1.8"/>
+            <rect x="189" y="0" width="22" height="22" rx="4" fill="#f7b731" stroke="#fff" stroke-width="1.8"/>
+
+            <rect x="0" y="27" width="22" height="22" rx="4" fill="#20bf96" stroke="#fff" stroke-width="1.8"/>
+            <rect x="27" y="27" width="22" height="22" rx="4" fill="#f7b731" stroke="#fff" stroke-width="1.8"/>
+            <rect x="54" y="27" width="22" height="22" rx="4" fill="#f45252" stroke="#fff" stroke-width="1.8"/>
+            <rect x="81" y="27" width="22" height="22" rx="4" fill="#3b93f3" stroke="#fff" stroke-width="1.8"/>
+            <rect x="108" y="27" width="22" height="22" rx="4" fill="#f7b731" stroke="#fff" stroke-width="1.8"/>
+            <rect x="135" y="27" width="22" height="22" rx="4" fill="#20bf96" stroke="#fff" stroke-width="1.8"/>
+            <rect x="162" y="27" width="22" height="22" rx="4" fill="#f45252" stroke="#fff" stroke-width="1.8"/>
+            <rect x="189" y="27" width="22" height="22" rx="4" fill="#3b93f3" stroke="#fff" stroke-width="1.8"/>
+
+            <rect x="0" y="54" width="22" height="22" rx="4" fill="#3b93f3" stroke="#fff" stroke-width="1.8"/>
+            <rect x="27" y="54" width="22" height="22" rx="4" fill="#f45252" stroke="#fff" stroke-width="1.8"/>
+            <rect x="54" y="54" width="22" height="22" rx="4" fill="#20bf96" stroke="#fff" stroke-width="1.8"/>
+            <rect x="81" y="54" width="22" height="22" rx="4" fill="#f7b731" stroke="#fff" stroke-width="1.8"/>
+            <rect x="108" y="54" width="22" height="22" rx="4" fill="#20bf96" stroke="#fff" stroke-width="1.8"/>
+            <rect x="135" y="54" width="22" height="22" rx="4" fill="#3b93f3" stroke="#fff" stroke-width="1.8"/>
+            <rect x="162" y="54" width="22" height="22" rx="4" fill="#f7b731" stroke="#fff" stroke-width="1.8"/>
+            <rect x="189" y="54" width="22" height="22" rx="4" fill="#f45252" stroke="#fff" stroke-width="1.8"/>
+
+            <rect x="0" y="81" width="22" height="22" rx="4" fill="#f7b731" stroke="#fff" stroke-width="1.8"/>
+            <rect x="27" y="81" width="22" height="22" rx="4" fill="#20bf96" stroke="#fff" stroke-width="1.8"/>
+            <rect x="54" y="81" width="22" height="22" rx="4" fill="#3b93f3" stroke="#fff" stroke-width="1.8"/>
+            <rect x="81" y="81" width="22" height="22" rx="4" fill="#f45252" stroke="#fff" stroke-width="1.8"/>
+            <rect x="108" y="81" width="22" height="22" rx="4" fill="#f45252" stroke="#fff" stroke-width="1.8"/>
+            <rect x="135" y="81" width="22" height="22" rx="4" fill="#f7b731" stroke="#fff" stroke-width="1.8"/>
+            <rect x="162" y="81" width="22" height="22" rx="4" fill="#3b93f3" stroke="#fff" stroke-width="1.8"/>
+            <rect x="189" y="81" width="22" height="22" rx="4" fill="#20bf96" stroke="#fff" stroke-width="1.8"/>
+          </g>
+
+          <!-- Floating 10:00 Timer Badge -->
+          <rect x="228" y="150" width="104" height="32" rx="10" fill="#111622" stroke="#fbbf24" stroke-width="2.5"/>
+          <text x="280" y="171" fill="#fbbf24" font-size="14" font-weight="900" text-anchor="middle" font-family="Segoe UI, sans-serif">⏱ 10:00</text>
+
+          <!-- Fanned Playing Card 1 (Red CPU) -->
+          <g transform="translate(66, 152) rotate(-14)">
+            <rect x="-36" y="-48" width="72" height="96" rx="10" fill="#ffffff"/>
+            <rect x="-31" y="-43" width="62" height="86" rx="7" fill="#f45252"/>
+            <text x="-24" y="-28" fill="#ffffff" font-size="9" font-weight="900" font-family="Segoe UI, sans-serif">CPU</text>
+            <rect x="-15" y="-12" width="30" height="30" rx="5" fill="#1e1b24"/>
+            <rect x="-8" y="-5" width="16" height="16" rx="2" fill="#ffffff"/>
+            <rect x="-4" y="-1" width="8" height="8" rx="1" fill="#f45252"/>
+          </g>
+
+          <!-- Fanned Playing Card 2 (Blue RAM) -->
+          <g transform="translate(132, 166) rotate(4)">
+            <rect x="-36" y="-48" width="72" height="96" rx="10" fill="#ffffff"/>
+            <rect x="-31" y="-43" width="62" height="86" rx="7" fill="#3b93f3"/>
+            <text x="-24" y="-28" fill="#ffffff" font-size="9" font-weight="900" font-family="Segoe UI, sans-serif">RAM</text>
+            <rect x="-20" y="-8" width="40" height="18" rx="3" fill="#1e1b24"/>
+            <rect x="-15" y="-4" width="7" height="10" rx="1" fill="#ffffff"/>
+            <rect x="-3.5" y="-4" width="7" height="10" rx="1" fill="#ffffff"/>
+            <rect x="8" y="-4" width="7" height="10" rx="1" fill="#ffffff"/>
+            <rect x="-16" y="10" width="32" height="4" rx="1" fill="#fde047"/>
+          </g>
+
+          <!-- Fanned Playing Card 3 (Yellow GPU) -->
+          <g transform="translate(198, 178) rotate(16)">
+            <rect x="-36" y="-48" width="72" height="96" rx="10" fill="#ffffff"/>
+            <rect x="-31" y="-43" width="62" height="86" rx="7" fill="#f7b731"/>
+            <text x="-24" y="-28" fill="#1e293b" font-size="9" font-weight="900" font-family="Segoe UI, sans-serif">GPU</text>
+            <rect x="-21" y="-10" width="42" height="22" rx="4" fill="#1e1b24"/>
+            <circle cx="-8" cy="1" r="7" fill="#ffffff"/>
+            <circle cx="9" cy="1" r="7" fill="#ffffff"/>
+            <circle cx="-8" cy="1" r="2.5" fill="#1e1b24"/>
+            <circle cx="9" cy="1" r="2.5" fill="#1e1b24"/>
+          </g>
+
+          <!-- Sparkle stars -->
+          <path d="M44 42L47 50L55 53L47 56L44 64L41 56L33 53L41 50Z" fill="#fbbf24"/>
+          <path d="M332 204L334 210L340 212L334 214L332 220L330 214L324 212L330 210Z" fill="#20bf96"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- STATS STRIP -->
+    <section class="stats-strip">
+      <div class="stat-box">
+        <div class="stat-num">2 Players</div>
+        <div class="stat-lbl">Per Team</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">8×8 Grid</div>
+        <div class="stat-lbl">64 Random Cards</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">10 Min</div>
+        <div class="stat-lbl">Memorization</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">30 Qs</div>
+        <div class="stat-lbl">45s Per Question</div>
+      </div>
+    </section>
+
+    <!-- 4 HARDWARE COMPONENT CARDS -->
+    <section class="cards-section">
+      <div class="sec-title">Know The 4 Hardware Cards</div>
+      <div class="cards-row">
+        <!-- CPU -->
+        <div class="comp-card-frame">
+          <div class="comp-card-face face-cpu">
+            <span class="comp-corner">CPU</span>
+            <svg class="comp-svg" viewBox="0 0 64 64" fill="none">
+              <g stroke="#1e1b24" stroke-width="3.6" stroke-linecap="round">
+                <line x1="20" y1="7" x2="20" y2="15"/><line x1="32" y1="7" x2="32" y2="15"/><line x1="44" y1="7" x2="44" y2="15"/>
+                <line x1="20" y1="49" x2="20" y2="57"/><line x1="32" y1="49" x2="32" y2="57"/><line x1="44" y1="49" x2="44" y2="57"/>
+                <line x1="7" y1="20" x2="15" y2="20"/><line x1="7" y1="32" x2="15" y2="32"/><line x1="7" y1="44" x2="15" y2="44"/>
+                <line x1="49" y1="20" x2="57" y2="20"/><line x1="49" y1="32" x2="57" y2="32"/><line x1="49" y1="44" x2="57" y2="44"/>
+              </g>
+              <rect x="14" y="14" width="36" height="36" rx="6" fill="#1e1b24"/>
+              <rect x="22" y="22" width="20" height="20" rx="3" fill="#ffffff"/>
+              <rect x="27" y="27" width="10" height="10" rx="1.5" fill="#f45252"/>
+            </svg>
+            <div class="comp-name">CPU</div>
+            <div class="comp-desc">Red • Processor</div>
+          </div>
+        </div>
+
+        <!-- RAM -->
+        <div class="comp-card-frame">
+          <div class="comp-card-face face-ram">
+            <span class="comp-corner">RAM</span>
+            <svg class="comp-svg" viewBox="0 0 64 64" fill="none">
+              <rect x="6" y="18" width="52" height="24" rx="4" fill="#1e1b24"/>
+              <rect x="11" y="23" width="9" height="12" rx="1.5" fill="#ffffff"/>
+              <rect x="23" y="23" width="9" height="12" rx="1.5" fill="#ffffff"/>
+              <rect x="35" y="23" width="9" height="12" rx="1.5" fill="#ffffff"/>
+              <rect x="47" y="23" width="6" height="12" rx="1.5" fill="#93c5fd"/>
+              <rect x="10" y="42" width="18" height="5" rx="1" fill="#fde047"/>
+              <rect x="34" y="42" width="20" height="5" rx="1" fill="#fde047"/>
+            </svg>
+            <div class="comp-name">RAM</div>
+            <div class="comp-desc">Blue • Memory</div>
+          </div>
+        </div>
+
+        <!-- SSD -->
+        <div class="comp-card-frame">
+          <div class="comp-card-face face-ssd">
+            <span class="comp-corner">SSD</span>
+            <svg class="comp-svg" viewBox="0 0 64 64" fill="none">
+              <rect x="13" y="8" width="38" height="48" rx="6" fill="#1e1b24"/>
+              <rect x="19" y="14" width="26" height="24" rx="3" fill="#ffffff"/>
+              <rect x="23" y="19" width="18" height="4" rx="2" fill="#13a37e"/>
+              <rect x="23" y="26" width="12" height="4" rx="2" fill="#1e1b24"/>
+              <rect x="20" y="45" width="14" height="5" rx="1.5" fill="#fde047"/>
+              <rect x="38" y="45" width="6" height="5" rx="1.5" fill="#94a3b8"/>
+            </svg>
+            <div class="comp-name">SSD</div>
+            <div class="comp-desc">Green • Storage</div>
+          </div>
+        </div>
+
+        <!-- GPU -->
+        <div class="comp-card-frame">
+          <div class="comp-card-face face-gpu">
+            <span class="comp-corner">GPU</span>
+            <svg class="comp-svg" viewBox="0 0 64 64" fill="none">
+              <rect x="6" y="15" width="5" height="34" rx="2" fill="#1e1b24"/>
+              <rect x="11" y="17" width="47" height="28" rx="5" fill="#1e1b24"/>
+              <circle cx="24" cy="31" r="9.5" fill="#ffffff"/>
+              <circle cx="24" cy="31" r="3.5" fill="#1e1b24"/>
+              <circle cx="45" cy="31" r="9.5" fill="#ffffff"/>
+              <circle cx="45" cy="31" r="3.5" fill="#1e1b24"/>
+              <rect x="18" y="45" width="24" height="5" rx="1.5" fill="#ffffff"/>
+            </svg>
+            <div class="comp-name">GPU</div>
+            <div class="comp-desc">Yellow • Graphics</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS (4 STEPS) -->
+    <section class="flow-section">
+      <div class="sec-title">How The Competition Works</div>
+      <div class="flow-grid">
+        <div class="step-card">
+          <div class="step-num s1">1</div>
+          <div class="step-body">
+            <h3>Enter &amp; Collect Phones</h3>
+            <p>Teams of 2 enter the arena. All smartphones are collected by the teacher before starting — no notes, no photos, 100% memory!</p>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-num s2">2</div>
+          <div class="step-body">
+            <h3>10-Minute Memorization</h3>
+            <p>The 8×8 grid (64 random cards) flips open. Divide rows, spot patterns, and memorize colors, counts, and positions together.</p>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-num s3">3</div>
+          <div class="step-body">
+            <h3>Flip Cards &amp; Scan QR Code</h3>
+            <p>When time is up, all 64 cards flip face-down. Only <strong>1 player per team</strong> uses a phone to scan the QR code and open the Google Form.</p>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-num s4">4</div>
+          <div class="step-body">
+            <h3>10s Countdown &amp; 45s Quiz</h3>
+            <p>Once all teams are ready, a 10-second countdown begins! Answer each short-answer question in 45 seconds before it auto-advances.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SAMPLE QUESTIONS TEASER -->
+    <section class="teaser-box">
+      <div class="teaser-header">
+        <div class="teaser-title">Sample Challenge Questions</div>
+        <div class="teaser-badge">All Short-Answer • Google Form</div>
+      </div>
+      <div class="teaser-qs">
+        <div class="q-pill"><strong>Row Count:</strong><br/>How many CPU cards are in Row 4?</div>
+        <div class="q-pill"><strong>Prime Logic:</strong><br/>Which row has a prime number of RAM cards?</div>
+        <div class="q-pill"><strong>Coordinate:</strong><br/>What color is the card at Row 6, Column 3?</div>
+      </div>
+    </section>
+
+    <!-- FOOTER: SCHEDULE, CAPACITY & EXPLAINER VIDEO QR -->
+    <footer class="footer-card">
+      <div class="event-grid">
+        <div>
+          <div class="event-item-label">Day &amp; Time</div>
+          <div class="event-item-val" contenteditable="true">Wednesday • 7th Lesson (45 Min)</div>
+        </div>
+        <div>
+          <div class="event-item-label">Venue</div>
+          <div class="event-item-val" contenteditable="true">Cinema Hall -1</div>
+        </div>
+        <div>
+          <div class="event-item-label">Format &amp; Capacity</div>
+          <div class="event-item-val" contenteditable="true">Groups of 2 • Max 60 Students (30 Teams)</div>
+        </div>
+        <div>
+          <div class="event-item-label">Activity &amp; Grading</div>
+          <div class="event-item-val" contenteditable="true">Memory Games Competition • Google Form</div>
+        </div>
+      </div>
+      <div class="qr-footer">
+        <img src="qr-video.png" alt="Explainer Video QR Code" />
+        <span>▶ Video Guide</span>
+        <small>Scan to watch the 1-min game tutorial</small>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>

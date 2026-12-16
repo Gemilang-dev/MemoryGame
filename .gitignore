@@ -1,0 +1,19 @@
+# Unrelated project folders & internal working files
+competition-videos/
+postingan LInkedin/
+videoskill/
+Result/
+
+# Competition session exports & scratch reference files
+hardware-memory-8x8-report-*.html
+QnA.pdf
+refrsnsi desgnt kartu.png
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+*.log
+*.tmp
+node_modules/

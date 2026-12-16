@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hardware Memory Challenge — 8×8 Classroom Competition</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- LEFT SECTION: 8x8 CARD GRID -->
+    <section class="board-section" aria-label="8 by 8 Card Grid">
+      <div class="board-wrapper">
+        <div class="board-corner-label" title="Row / Column">R\C</div>
+        <div class="col-headers" id="colHeaders" aria-hidden="true"></div>
+        <div class="row-headers" id="rowHeaders" aria-hidden="true"></div>
+        <div class="card-grid" id="cardGrid"></div>
+      </div>
+    </section>
+
+    <!-- RIGHT SECTION: TIMER, QR CODE & QUIZ PANEL -->
+    <aside class="control-section" aria-label="Game Controls and Quiz">
+      <header class="panel-header">
+        <div class="brand">
+          <div class="brand-badge">8×8</div>
+          <div>
+            <h1 class="brand-title">Hardware Memory</h1>
+            <p class="brand-subtitle">Computer Components Challenge</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <span class="phase-pill" id="phaseBadge">LOBBY</span>
+          <button class="icon-btn" id="soundToggleBtn" title="Toggle Sound Effects" aria-label="Toggle Sound Effects">
+            <svg id="soundOnIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <svg id="soundOffIcon" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+          </button>
+          <button class="icon-btn" id="settingsBtn" title="Game Settings" aria-label="Game Settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="panel-body">
+        <!-- STAGE 1: LOBBY -->
+        <div class="stage-view" id="stageLobby">
+          <div class="info-card">
+            <h2>Before You Start</h2>
+            <ul class="checklist">
+              <li>Collect all student phones before starting.</li>
+              <li>Students have <strong id="lobbyMemTimeText">10 minutes</strong> to memorize all 64 cards (8×8).</li>
+              <li>After memorization, cards flip face-down and <strong>1 phone per team</strong> scans the QR code.</li>
+              <li>Answer each short-answer question in the Google Form (<strong id="lobbyQuizTimeText">45s</strong> per question).</li>
+            </ul>
+          </div>
+
+          <div class="legend-block">
+            <div class="legend-title">Card Legend (4 Components)</div>
+            <div class="legend-grid" id="lobbyLegend"></div>
+          </div>
+
+          <div class="stage-actions">
+            <button class="btn btn-primary btn-lg" id="startMemBtn">
+              Start Memorization (<span id="startMemBtnTime">10:00</span>)
+            </button>
+            <button class="btn btn-secondary" id="shuffleBoardBtn">
+              Shuffle New Board
+            </button>
+          </div>
+        </div>
+
+        <!-- STAGE 2: MEMORIZATION -->
+        <div class="stage-view hidden" id="stageMemorize">
+          <div class="stage-kicker">MEMORIZATION PHASE</div>
+          <p class="stage-instruction">
+            Study the rows, columns, colors, and component positions carefully!
+          </p>
+
+          <div class="timer-display-card">
+            <div class="timer-label">TIME REMAINING</div>
+            <div class="timer-value" id="memTimerValue">10:00</div>
+            <div class="progress-track">
+              <div class="progress-fill" id="memProgressFill"></div>
+            </div>
+          </div>
+
+          <div class="legend-block compact">
+            <div class="legend-title">Component Reference</div>
+            <div class="legend-grid" id="memLegend"></div>
+          </div>
+
+          <div class="stage-actions">
+            <button class="btn btn-accent btn-lg" id="finishMemBtn">
+              Finish Memorization
+            </button>
+            <div class="action-row">
+              <button class="btn btn-secondary" id="pauseMemBtn">Pause Timer</button>
+              <button class="btn btn-ghost" id="resetFromMemBtn">Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STAGE 3: QR CODE -->
+        <div class="stage-view hidden" id="stageQR">
+          <div class="stage-kicker">CONNECT TO GOOGLE FORM</div>
+          <h2 class="stage-heading">Scan the QR Code</h2>
+          <p class="stage-instruction">
+            <strong>1 phone per team only!</strong> Scan this QR code to open the Google Form and enter your team details.
+          </p>
+
+          <div class="qr-card">
+            <img id="qrImage" src="qr-code.png" alt="Google Form QR Code" />
+            <div class="qr-caption" id="qrCaption">Dummy QR — Replace <code>qr-code.png</code> or upload in Settings</div>
+          </div>
+
+          <div class="stage-actions">
+            <button class="btn btn-success btn-lg" id="teamsReadyBtn">
+              Ready — Start 10s Countdown
+            </button>
+            <button class="btn btn-ghost" id="backToLobbyBtn">Restart Game</button>
+          </div>
+        </div>
+
+        <!-- STAGE 4: 10-SECOND COUNTDOWN -->
+        <div class="stage-view hidden" id="stageCountdown">
+          <div class="stage-kicker">GET READY!</div>
+          <h2 class="stage-heading">Quiz Starting Soon</h2>
+          <p class="stage-instruction">
+            Make sure your team's Google Form is open and ready for Question 1.
+          </p>
+
+          <div class="countdown-ring-wrapper">
+            <div class="countdown-big" id="readyCountdownValue">10</div>
+            <div class="countdown-sub">SECONDS</div>
+          </div>
+
+          <div class="stage-actions">
+            <button class="btn btn-ghost" id="skipCountdownBtn">Start Question 1 Now</button>
+          </div>
+        </div>
+
+        <!-- STAGE 5: QUIZ QUESTIONS -->
+        <div class="stage-view hidden" id="stageQuiz">
+          <div class="quiz-meta-row">
+            <span class="quiz-counter" id="quizCounter">Question 1 of 10</span>
+            <span class="quiz-category" id="quizCategory">ROW COUNT</span>
+          </div>
+
+          <div class="question-box">
+            <div class="question-text" id="questionText">
+              How many CPU cards are in Row 1?
+            </div>
+            <div class="question-hint" id="questionHint">
+              Type your short answer in the Google Form.
+            </div>
+          </div>
+
+          <div class="timer-display-card quiz-timer-card">
+            <div class="timer-label">TIME TO ANSWER</div>
+            <div class="timer-value quiz-timer-value" id="quizTimerValue">45s</div>
+            <div class="progress-track">
+              <div class="progress-fill quiz-progress-fill" id="quizProgressFill"></div>
+            </div>
+          </div>
+
+          <div class="stage-actions">
+            <div class="action-row">
+              <button class="btn btn-secondary" id="pauseQuizBtn">Pause</button>
+              <button class="btn btn-primary" id="nextQuestionBtn">Next Question →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STAGE 6: QUIZ COMPLETE & ANSWER KEY -->
+        <div class="stage-view hidden" id="stageComplete">
+          <div class="complete-banner">
+            <div class="stage-kicker">TIME'S UP!</div>
+            <h2 class="stage-heading">Quiz Complete</h2>
+            <p class="stage-instruction">
+              All teams must submit their Google Form now!
+            </p>
+          </div>
+
+          <div class="complete-controls">
+            <button class="btn btn-accent" id="toggleRevealBtn">Reveal Board &amp; Answer Key</button>
+            <button class="btn btn-success" id="downloadReportBtn">Download Table &amp; Q&amp;A</button>
+          </div>
+          <div class="complete-sub-controls hidden" id="completeSubControls">
+            <button class="btn btn-secondary btn-sm" id="copyAnswersBtn">Copy Answer Key Text</button>
+          </div>
+
+          <div class="answer-key-container hidden" id="answerKeyContainer">
+            <div class="answer-key-tip">Click any question below to highlight it on the board:</div>
+            <div class="answer-key-list" id="answerKeyList"></div>
+          </div>
+
+          <div class="stage-actions">
+            <button class="btn btn-primary btn-lg" id="playAgainBtn">Start New Round</button>
+          </div>
+        </div>
+      </main>
+    </aside>
+  </div>
+
+  <!-- CONFIRM FINISH MEMORIZATION MODAL -->
+  <div class="modal-backdrop hidden" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-card">
+      <h3 id="confirmModalTitle">Finish Memorization Early?</h3>
+      <p>All 64 cards will immediately flip face-down and the QR code will be displayed.</p>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="cancelFinishBtn">Keep Memorizing</button>
+        <button class="btn btn-accent" id="confirmFinishBtn">Flip Cards &amp; Show QR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div class="modal-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-card settings-modal-card">
+      <div class="modal-header">
+        <h3 id="settingsModalTitle">Teacher Settings</h3>
+        <button class="icon-btn" id="closeSettingsBtn" aria-label="Close Settings">✕</button>
+      </div>
+
+      <div class="settings-form">
+        <label class="field">
+          <span>Memorization Duration (minutes)</span>
+          <input type="number" id="settingMemMinutes" min="1" max="30" value="10" />
+        </label>
+
+        <label class="field">
+          <span>Ready Countdown (seconds)</span>
+          <input type="number" id="settingReadySeconds" min="3" max="30" value="10" />
+        </label>
+
+        <label class="field">
+          <span>Time per Question (seconds)</span>
+          <input type="number" id="settingQuestionSeconds" min="10" max="180" value="45" />
+        </label>
+
+        <label class="field">
+          <span>Number of Questions</span>
+          <input type="number" id="settingQuestionCount" min="5" max="50" value="30" />
+        </label>
+
+        <div class="field">
+          <span>Custom QR Code Image (optional)</span>
+          <div class="qr-upload-row">
+            <input type="file" id="settingQrUpload" accept="image/*" />
+            <button class="btn btn-ghost btn-sm" id="resetQrBtn" type="button">Reset Default</button>
+          </div>
+          <small class="field-help">Tip: You can also directly replace <code>qr-code.png</code> in this folder.</small>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="cancelSettingsBtn">Cancel</button>
+        <button class="btn btn-primary" id="saveSettingsBtn">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
